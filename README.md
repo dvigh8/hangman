@@ -40,8 +40,10 @@ python app.py
 
 3. Open your browser and navigate to:
 ```
-http://localhost:5000
+http://localhost:5001
 ```
+
+**Note:** Port 5001 is used because macOS uses port 5000 for AirPlay Receiver by default.
 
 ## How to Play
 

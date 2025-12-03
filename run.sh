@@ -21,7 +21,7 @@ if ! python -c "import flask" 2>/dev/null; then
 fi
 
 echo "Starting Flask server..."
-echo "Open your browser to: http://localhost:5000"
+echo "Open your browser to: http://localhost:5001"
 echo "Press CTRL+C to stop the server"
 echo ""
 
