@@ -6,6 +6,11 @@
     box-sizing: border-box;
 }
 
+/* Utility Classes */
+.hidden {
+    display: none !important;
+}
+
 body {
     font-family: 'Courier New', Courier, monospace;
     background: #000000;
