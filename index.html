@@ -63,13 +63,17 @@
                     <ellipse id="noose" cx="120" cy="60" rx="8" ry="10" stroke="#00ff00" stroke-width="3" fill="none" filter="url(#glow)" style="filter: drop-shadow(0 0 3px #00ff00); display: block;"/>
                 </g>
                 
-                <!-- Stage 1: Head -->
+                <!-- Stage 1: Head (just the circle) -->
                 <g id="head" style="display: none;">
                     <circle cx="120" cy="65" r="15" stroke="#00ff00" stroke-width="3" fill="none" filter="url(#glow)"/>
+                </g>
+                
+                <!-- Normal face (eyes and smile - shown during gameplay) -->
+                <g id="face-normal" style="display: none;">
                     <!-- Normal eyes -->
                     <circle cx="115" cy="62" r="1.5" fill="#00ff00" filter="url(#glow)"/>
                     <circle cx="125" cy="62" r="1.5" fill="#00ff00" filter="url(#glow)"/>
-                    <!-- Small mouth -->
+                    <!-- Small smile -->
                     <path d="M 113 72 Q 120 74 127 72" stroke="#00ff00" stroke-width="1.5" fill="none" filter="url(#glow)"/>
                 </g>
                 

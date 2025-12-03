@@ -211,7 +211,7 @@ function renderGame() {
     
     const state = currentGame.getState();
     
-    renderHangman(state.wrongGuesses);
+    renderHangman(state.wrongGuesses, state.won, state.gameOver && !state.won);
     renderWordDisplay(state.displayWord);
     renderAlphabet(state.guessedLetters, state.word, state.gameOver);
     renderLives(state.livesRemaining);
@@ -222,7 +222,7 @@ function renderGame() {
 /**
  * Render the hangman SVG (show/hide body parts)
  */
-function renderHangman(wrongGuesses) {
+function renderHangman(wrongGuesses, gameWon = false, gameLost = false) {
     // Show/hide noose loop (only visible when no head)
     const noose = document.getElementById('noose');
     if (noose) {
@@ -237,6 +237,17 @@ function renderHangman(wrongGuesses) {
             element.style.display = (index < wrongGuesses) ? 'block' : 'none';
         }
     });
+    
+    // Show/hide normal face (eyes and smile)
+    const faceNormal = document.getElementById('face-normal');
+    if (faceNormal) {
+        // Show face ONLY if:
+        // - Head is visible (wrongGuesses >= 1)
+        // - Game is NOT won
+        // - Game is NOT lost
+        const shouldShowFace = wrongGuesses >= 1 && !gameWon && !gameLost;
+        faceNormal.style.display = shouldShowFace ? 'block' : 'none';
+    }
     
     // Show/hide death indicators (X eyes, O mouth)
     const death = document.getElementById('death');
@@ -335,7 +346,7 @@ function renderStats(stats) {
 /**
  * Show a flash message
  */
-function showFlashMessage(message, category = 'info') {
+function showFlashMessage(message, category = 'info', persistent = false) {
     // Remove existing flash message
     const existing = document.querySelector('.flash');
     if (existing) {
@@ -353,12 +364,24 @@ function showFlashMessage(message, category = 'info') {
     if (container && stats) {
         stats.parentNode.insertBefore(flash, stats.nextSibling);
         
-        // Auto-remove after 3 seconds
-        setTimeout(() => {
-            if (flash.parentNode) {
-                flash.remove();
-            }
-        }, 3000);
+        // Auto-remove after 3 seconds ONLY if not persistent
+        if (!persistent) {
+            setTimeout(() => {
+                if (flash.parentNode) {
+                    flash.remove();
+                }
+            }, 3000);
+        }
+    }
+}
+
+/**
+ * Remove any existing flash message
+ */
+function clearFlashMessage() {
+    const existing = document.querySelector('.flash');
+    if (existing) {
+        existing.remove();
     }
 }
 
@@ -390,10 +413,10 @@ function handleLetterGuess(letter) {
         if (result.won) {
             currentStats.games_won++;
             currentStats[`${currentGame.difficulty}_wins`]++;
-            showFlashMessage(`You Won! The word was: ${state.word}`, 'success');
+            showFlashMessage(`You Won! The word was: ${state.word}`, 'success', true);
         } else {
             currentStats.games_lost++;
-            showFlashMessage(`Game Over! The word was: ${state.word}`, 'error');
+            showFlashMessage(`Game Over! The word was: ${state.word}`, 'error', true);
         }
         
         currentStats.games_played++;
@@ -406,6 +429,7 @@ function handleLetterGuess(letter) {
  * Handle starting a new game
  */
 function handleNewGame(difficulty) {
+    clearFlashMessage();  // Clear any persistent win/loss messages
     currentGame = new HangmanGame(difficulty);
     renderGame();
     showFlashMessage(`New ${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)} game started!`, 'info');
@@ -416,6 +440,7 @@ function handleNewGame(difficulty) {
  */
 function handleResetStats() {
     if (confirm('Are you sure you want to reset statistics?')) {
+        clearFlashMessage();  // Clear any persistent win/loss messages
         currentStats = resetStats();
         renderStats(currentStats);
         showFlashMessage('Statistics reset!', 'info');
