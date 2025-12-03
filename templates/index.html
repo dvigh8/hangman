@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hangman Game - Terminal Edition</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>HANGMAN GAME</h1>
+        
+        <!-- Stats Bar -->
+        <div class="stats">
+            <p>
+                <strong>SESSION STATS:</strong> 
+                PLAYED: {{ stats.games_played }} | 
+                WON: {{ stats.games_won }} | 
+                LOST: {{ stats.games_lost }} | 
+                WIN RATE: {% if stats.games_played > 0 %}{{ "%.1f"|format((stats.games_won / stats.games_played) * 100) }}%{% else %}0.0%{% endif %}
+            </p>
+        </div>
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Difficulty Selector -->
+        <div class="difficulty">
+            <p><strong>CURRENT DIFFICULTY:</strong> {{ state.difficulty.upper() }}</p>
+            <form method="POST" action="{{ url_for('new_game') }}" style="display: inline;">
+                <button type="submit" name="difficulty" value="easy" class="btn-difficulty">EASY</button>
+                <button type="submit" name="difficulty" value="medium" class="btn-difficulty">MEDIUM</button>
+                <button type="submit" name="difficulty" value="hard" class="btn-difficulty">HARD</button>
+            </form>
+        </div>
+        
+        <!-- Hangman ASCII Art -->
+        <div class="hangman-display">
+            <pre>{{ hangman_art }}</pre>
+        </div>
+        
+        <!-- Lives Remaining -->
+        <div class="lives">
+            <p><strong>LIVES REMAINING:</strong> {{ state.lives_remaining }} / 6</p>
+        </div>
+        
+        <!-- Word Display -->
+        <div class="word-display">
+            <h2>{{ state.display_word }}</h2>
+        </div>
+        
+        <!-- Alphabet Grid -->
+        <div class="alphabet">
+            <form method="POST" action="{{ url_for('guess') }}" id="guessForm">
+                {% for letter in alphabet %}
+                    {% if letter in state.guessed_letters %}
+                        {% if letter in state.word %}
+                            <button type="button" class="letter letter-correct" disabled>{{ letter }}</button>
+                        {% else %}
+                            <button type="button" class="letter letter-wrong" disabled>{{ letter }}</button>
+                        {% endif %}
+                    {% else %}
+                        <button 
+                            type="submit" 
+                            name="letter" 
+                            value="{{ letter }}"
+                            class="letter letter-available"
+                            {% if state.game_over %}disabled{% endif %}
+                        >{{ letter }}</button>
+                    {% endif %}
+                    
+                    {% if letter == 'M' %}<br>{% endif %}
+                {% endfor %}
+            </form>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="actions">
+            <form method="POST" action="{{ url_for('new_game') }}" style="display: inline;">
+                <input type="hidden" name="difficulty" value="{{ state.difficulty }}">
+                <button type="submit" class="btn-action">NEW GAME (SAME DIFFICULTY)</button>
+            </form>
+            
+            <form method="POST" action="{{ url_for('reset_stats') }}" style="display: inline;">
+                <button type="submit" class="btn-action btn-reset" 
+                    onclick="return confirm('Are you sure you want to reset statistics?')">
+                    RESET STATS
+                </button>
+            </form>
+        </div>
+        
+        <div class="footer">
+            <p>&gt; TERMINAL HANGMAN v1.0</p>
+        </div>
+    </div>
+</body>
+</html>
