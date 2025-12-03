@@ -5,6 +5,187 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hangman Game - Terminal Edition</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2">
+    <script>
+        // AJAX-based Hangman game
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded');
+            
+            // Handle letter button clicks
+            function handleLetterClick(letter) {
+                console.log('Letter clicked:', letter);
+                
+                // Disable all buttons during request
+                const buttons = document.querySelectorAll('.letter-available');
+                buttons.forEach(btn => btn.disabled = true);
+                
+                // Send AJAX request
+                fetch('/guess', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: `letter=${letter}`
+                })
+                .then(response => response.text())
+                .then(html => {
+                    // Parse the response HTML
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    
+                    // Update the page content
+                    updatePageContent(doc);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    // Re-enable buttons on error
+                    const buttons = document.querySelectorAll('.letter-available');
+                    buttons.forEach(btn => btn.disabled = false);
+                });
+            }
+            
+            // Update page content with new data
+            function updatePageContent(doc) {
+                // Update hangman SVG
+                const hangmanDisplay = document.querySelector('.hangman-display');
+                const newHangmanDisplay = doc.querySelector('.hangman-display');
+                if (hangmanDisplay && newHangmanDisplay) {
+                    hangmanDisplay.innerHTML = newHangmanDisplay.innerHTML;
+                }
+                
+                // Update lives
+                const lives = document.querySelector('.lives p');
+                const newLives = doc.querySelector('.lives p');
+                if (lives && newLives) {
+                    lives.innerHTML = newLives.innerHTML;
+                }
+                
+                // Update word display
+                const wordDisplay = document.querySelector('.word-display h2');
+                const newWordDisplay = doc.querySelector('.word-display h2');
+                if (wordDisplay && newWordDisplay) {
+                    wordDisplay.innerHTML = newWordDisplay.innerHTML;
+                }
+                
+                // Update alphabet
+                const alphabet = document.querySelector('.alphabet');
+                const newAlphabet = doc.querySelector('.alphabet');
+                if (alphabet && newAlphabet) {
+                    alphabet.innerHTML = newAlphabet.innerHTML;
+                    // Re-attach event listeners to new buttons
+                    attachButtonListeners();
+                }
+                
+                // Update stats
+                const stats = document.querySelector('.stats p');
+                const newStats = doc.querySelector('.stats p');
+                if (stats && newStats) {
+                    stats.innerHTML = newStats.innerHTML;
+                }
+                
+                // Update flash messages
+                const flashContainer = document.querySelector('.container');
+                const newFlash = doc.querySelector('.flash');
+                const existingFlash = document.querySelector('.flash');
+                
+                if (existingFlash) {
+                    existingFlash.remove();
+                }
+                
+                if (newFlash) {
+                    flashContainer.insertBefore(newFlash, flashContainer.children[1]);
+                    // Auto-remove flash message after 3 seconds
+                    setTimeout(() => {
+                        const flash = document.querySelector('.flash');
+                        if (flash) flash.remove();
+                    }, 3000);
+                }
+            }
+            
+            // Attach click listeners to letter buttons
+            function attachButtonListeners() {
+                const buttons = document.querySelectorAll('.letter-available');
+                buttons.forEach(button => {
+                    button.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        handleLetterClick(this.value);
+                    });
+                });
+            }
+            
+            // Handle new game form
+            function handleNewGame(difficulty) {
+                console.log('New game:', difficulty);
+                
+                fetch('/new_game', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: `difficulty=${difficulty}`
+                })
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    updatePageContent(doc);
+                })
+                .catch(error => console.error('Error:', error));
+            }
+            
+            // Handle reset stats
+            function handleResetStats() {
+                if (confirm('Are you sure you want to reset statistics?')) {
+                    fetch('/reset_stats', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
+                    .then(response => response.text())
+                    .then(html => {
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(html, 'text/html');
+                        updatePageContent(doc);
+                    })
+                    .catch(error => console.error('Error:', error));
+                }
+            }
+            
+            // Initialize event listeners
+            attachButtonListeners();
+            
+            // Handle difficulty buttons
+            const difficultyButtons = document.querySelectorAll('.btn-difficulty');
+            difficultyButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    handleNewGame(this.value);
+                });
+            });
+            
+            // Handle new game button
+            const newGameBtn = document.querySelector('.btn-action:not(.btn-reset)');
+            if (newGameBtn) {
+                newGameBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const difficulty = '{{ state.difficulty }}';
+                    handleNewGame(difficulty);
+                });
+            }
+            
+            // Handle reset stats button
+            const resetBtn = document.querySelector('.btn-reset');
+            if (resetBtn) {
+                resetBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    handleResetStats();
+                });
+            }
+        });
+    </script>
 </head>
 <body>
     <div class="container">

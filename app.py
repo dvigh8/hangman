@@ -7,9 +7,12 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 from game_logic import HangmanGame
 from hangman_art import get_hangman_art
 import os
+import secrets
 
 app = Flask(__name__)
-app.secret_key = os.urandom(24)  # Random secret key for sessions
+
+# Use environment variable for secret key in production, fallback to random for development
+app.secret_key = os.getenv('SECRET_KEY', secrets.token_hex(32))
 
 
 def init_stats():
@@ -38,6 +41,11 @@ def save_game(game):
     session.modified = True
 
 
+def is_ajax_request():
+    """Check if request is AJAX."""
+    return request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+
+
 @app.route('/')
 def index():
     """Main game page."""
@@ -64,7 +72,7 @@ def guess():
     
     # Handle errors
     if 'error' in result:
-        flash(result['error'], 'error')
+        flash(str(result['error']), 'error')
     else:
         # Update stats if game ended
         if result['game_over']:
@@ -79,7 +87,18 @@ def guess():
             session.modified = True
     
     save_game(game)
-    return redirect(url_for('index'))
+    
+    # Return full page for AJAX requests, redirect for normal requests
+    if is_ajax_request():
+        return render_template(
+            'index.html',
+            hangman_art=get_hangman_art(game.get_state()['wrong_guesses']),
+            state=game.get_state(),
+            stats=session['stats'],
+            alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+        )
+    else:
+        return redirect(url_for('index'))
 
 
 @app.route('/new_game', methods=['POST'])
@@ -89,7 +108,19 @@ def new_game():
     session['game'] = HangmanGame(difficulty=difficulty).to_dict()
     session.modified = True
     flash(f'New {difficulty.capitalize()} game started!', 'info')
-    return redirect(url_for('index'))
+    
+    # Return full page for AJAX requests, redirect for normal requests
+    if is_ajax_request():
+        game = get_game()
+        return render_template(
+            'index.html',
+            hangman_art=get_hangman_art(game.get_state()['wrong_guesses']),
+            state=game.get_state(),
+            stats=session['stats'],
+            alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+        )
+    else:
+        return redirect(url_for('index'))
 
 
 @app.route('/reset_stats', methods=['POST'])
@@ -105,8 +136,22 @@ def reset_stats():
     }
     session.modified = True
     flash('Statistics reset!', 'info')
-    return redirect(url_for('index'))
+    
+    # Return full page for AJAX requests, redirect for normal requests
+    if is_ajax_request():
+        game = get_game()
+        return render_template(
+            'index.html',
+            hangman_art=get_hangman_art(game.get_state()['wrong_guesses']),
+            state=game.get_state(),
+            stats=session['stats'],
+            alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+        )
+    else:
+        return redirect(url_for('index'))
 
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5001, use_reloader=False)
+    # Only use debug mode in development
+    debug_mode = os.getenv('FLASK_ENV', 'development') == 'development'
+    app.run(debug=debug_mode, port=5001, use_reloader=False)
