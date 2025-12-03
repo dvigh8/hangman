@@ -45,10 +45,10 @@
             <svg viewBox="0 0 200 250" class="hangman-svg">
                 <!-- Define the glow filter -->
                 <defs>
-                    <filter id="glow">
-                        <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                        <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur"/>
                         <feMerge>
-                            <feMergeNode in="coloredBlur"/>
+                            <feMergeNode in="blur"/>
                             <feMergeNode in="SourceGraphic"/>
                         </feMerge>
                     </filter>
@@ -70,14 +70,14 @@
                     
                     <!-- Noose loop at end of rope (when no head present) -->
                     {% if state.wrong_guesses == 0 %}
-                    <ellipse cx="120" cy="60" rx="8" ry="10" stroke="#00ff00" stroke-width="2" fill="none" filter="url(#glow)"/>
+                    <ellipse cx="120" cy="60" rx="8" ry="10" stroke="#00ff00" stroke-width="3" fill="none" filter="url(#glow)" style="filter: drop-shadow(0 0 3px #00ff00);"/>
                     {% endif %}
                 </g>
                 
                 <!-- Stage 1: Head -->
                 {% if state.wrong_guesses >= 1 %}
                 <g id="head">
-                    <circle cx="120" cy="65" r="15" stroke="#00ff00" stroke-width="2.5" fill="none" filter="url(#glow)"/>
+                    <circle cx="120" cy="65" r="15" stroke="#00ff00" stroke-width="3" fill="none" filter="url(#glow)"/>
                     {% if state.wrong_guesses < 6 %}
                     <!-- Normal eyes -->
                     <circle cx="115" cy="62" r="1.5" fill="#00ff00" filter="url(#glow)"/>
@@ -91,7 +91,7 @@
                 <!-- Stage 2: Body -->
                 {% if state.wrong_guesses >= 2 %}
                 <g id="body">
-                    <line x1="120" y1="80" x2="120" y2="130" stroke="#00ff00" stroke-width="2.5" filter="url(#glow)"/>
+                    <line x1="120" y1="80" x2="120" y2="130" stroke="#00ff00" stroke-width="3" stroke-linecap="round" filter="url(#glow)" style="filter: drop-shadow(0 0 3px #00ff00);"/>
                 </g>
                 {% endif %}
                 
@@ -99,9 +99,9 @@
                 {% if state.wrong_guesses >= 3 %}
                 <g id="left-arm">
                     <!-- Shoulder to elbow -->
-                    <line x1="120" y1="90" x2="95" y2="105" stroke="#00ff00" stroke-width="2.5" filter="url(#glow)"/>
+                    <line x1="120" y1="90" x2="95" y2="105" stroke="#00ff00" stroke-width="3" filter="url(#glow)"/>
                     <!-- Elbow to hand -->
-                    <line x1="95" y1="105" x2="85" y2="120" stroke="#00ff00" stroke-width="2.5" filter="url(#glow)"/>
+                    <line x1="95" y1="105" x2="85" y2="120" stroke="#00ff00" stroke-width="3" filter="url(#glow)"/>
                 </g>
                 {% endif %}
                 
@@ -109,9 +109,9 @@
                 {% if state.wrong_guesses >= 4 %}
                 <g id="right-arm">
                     <!-- Shoulder to elbow -->
-                    <line x1="120" y1="90" x2="145" y2="105" stroke="#00ff00" stroke-width="2.5" filter="url(#glow)"/>
+                    <line x1="120" y1="90" x2="145" y2="105" stroke="#00ff00" stroke-width="3" filter="url(#glow)"/>
                     <!-- Elbow to hand -->
-                    <line x1="145" y1="105" x2="155" y2="120" stroke="#00ff00" stroke-width="2.5" filter="url(#glow)"/>
+                    <line x1="145" y1="105" x2="155" y2="120" stroke="#00ff00" stroke-width="3" filter="url(#glow)"/>
                 </g>
                 {% endif %}
                 
@@ -119,9 +119,9 @@
                 {% if state.wrong_guesses >= 5 %}
                 <g id="left-leg">
                     <!-- Hip to knee -->
-                    <line x1="120" y1="130" x2="105" y2="160" stroke="#00ff00" stroke-width="2.5" filter="url(#glow)"/>
+                    <line x1="120" y1="130" x2="105" y2="160" stroke="#00ff00" stroke-width="3" filter="url(#glow)"/>
                     <!-- Knee to foot -->
-                    <line x1="105" y1="160" x2="95" y2="185" stroke="#00ff00" stroke-width="2.5" filter="url(#glow)"/>
+                    <line x1="105" y1="160" x2="95" y2="185" stroke="#00ff00" stroke-width="3" filter="url(#glow)"/>
                 </g>
                 {% endif %}
                 
@@ -129,9 +129,9 @@
                 {% if state.wrong_guesses >= 6 %}
                 <g id="right-leg">
                     <!-- Hip to knee -->
-                    <line x1="120" y1="130" x2="135" y2="160" stroke="#00ff00" stroke-width="2.5" filter="url(#glow)"/>
+                    <line x1="120" y1="130" x2="135" y2="160" stroke="#00ff00" stroke-width="3" filter="url(#glow)"/>
                     <!-- Knee to foot -->
-                    <line x1="135" y1="160" x2="145" y2="185" stroke="#00ff00" stroke-width="2.5" filter="url(#glow)"/>
+                    <line x1="135" y1="160" x2="145" y2="185" stroke="#00ff00" stroke-width="3" filter="url(#glow)"/>
                 </g>
                 
                 <!-- Death indicators (X eyes and O mouth) -->
